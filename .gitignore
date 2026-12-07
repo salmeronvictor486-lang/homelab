@@ -1,0 +1,18 @@
+# Secretos: nunca al repositorio
+*.env
+telegram.env
+.restic-pass
+*.key
+*.pem
+id_*
+*.conf.bak
+
+# Registros de ejecución (llevan IP, MAC y nombres de equipos)
+logs/
+
+# Capturas sin tapar y material de LinkedIn
+reales/
+linkedin/
+
+# macOS
+.DS_Store

@@ -1,1 +1,122 @@
-# homelab
+# Homelab de ciberseguridad · Raspberry Pi 5
+
+Mi propio servidor en casa, montado y asegurado por mí: una Raspberry Pi 5 de 4 GB que bloquea la publicidad de toda la red, guarda archivos, frena ataques, me avisa al móvil si se conecta un aparato desconocido y hace copias cifradas cada noche.
+
+Lo hice para practicar con algo real lo que estudio en ASIR: administración de Linux, redes, bastionado y copias de seguridad.
+
+<p align="center">
+  <img src="fotos/raspberry-pi-5.jpg" alt="Raspberry Pi 5 con refrigeración activa" width="45%">
+  <img src="fotos/placa-en-caja.jpg" alt="Raspberry Pi 5 en su caja oficial" width="45%">
+</p>
+
+## Resultados
+
+| | |
+|---|---|
+| **59 → 72** | puntuación de seguridad en Lynis, antes y después del bastionado |
+| **80.609** | dominios de anuncios y rastreo en las listas de bloqueo de Pi-hole |
+| **0** | puertos abiertos en el router (VPN con Tailscale) |
+| **5** | puertos en el cortafuegos, todos solo para la red local |
+| **15 min** | cada cuánto se escanea la red en busca de aparatos nuevos |
+| **1 noche** | frecuencia de las copias cifradas, con la restauración comprobada |
+
+## Esquema de la red
+
+```mermaid
+flowchart LR
+    internet((Internet)) --- router[Router<br/>sin puertos abiertos]
+    movil[Móvil fuera de casa] -. Tailscale .-> pi
+    router --- equipos[Equipos de casa]
+    router --- pi
+    subgraph pi[Raspberry Pi 5 · picloud]
+        direction TB
+        pihole[Pi-hole · DNS]
+        nas[NAS · Samba]
+        fw[UFW + SSH con clave]
+        cs[CrowdSec]
+        scan[Nmap + Telegram]
+        backup[restic]
+    end
+```
+
+## Servicios
+
+| Servicio | Para qué | Puerto | Abierto a |
+|---|---|---|---|
+| SSH | Administración, solo con clave y sin root | 22/tcp | Red local |
+| Pi-hole | DNS con bloqueo de anuncios y rastreadores (subida: Quad9) | 53 | Red local |
+| Panel de Pi-hole | Estadísticas y configuración | 80/tcp, 443/tcp | Red local |
+| Samba | NAS con carpeta compartida en `/srv/nas` | 445/tcp | Red local |
+| Tailscale | VPN para entrar desde fuera | — (sin puertos abiertos) | Mis dispositivos |
+| CrowdSec | Detecta ataques en los registros y bloquea esas IP con iptables | — | — |
+| Nmap + Telegram | Escaneo de red cada 15 minutos con aviso al móvil | — | — |
+| restic | Copias cifradas diarias a las 3:00 | — | — |
+
+**Sistema:** Raspberry Pi OS Lite 64 bits (Debian 13), sin escritorio. Se administra por SSH.
+
+## Fases
+
+1. [Sistema y primer arranque](docs/00-sistema.md)
+2. [Pi-hole](docs/01-pihole.md)
+3. [NAS con Samba](docs/02-nas.md)
+4. [Bastionado: SSH, UFW, sysctl y Lynis](docs/03-bastionado.md)
+5. [VPN con Tailscale](docs/04-vpn-tailscale.md)
+6. [CrowdSec](docs/05-crowdsec.md)
+7. [Alertas de red con Nmap y Telegram](docs/06-alertas-nmap.md)
+8. [Copias cifradas con restic](docs/07-copias-restic.md)
+
+## Capturas
+
+**Panel de Pi-hole: 80.609 dominios en las listas de bloqueo**
+
+![Panel de Pi-hole](capturas/pihole.png)
+
+**Lynis después del bastionado**
+
+![Lynis: Hardening index 72 con 250 pruebas](capturas/lynis.png)
+
+**Cortafuegos UFW: 5 puertos, solo para la red local**
+
+![sudo ufw status verbose](capturas/ufw.png)
+
+**CrowdSec bloqueando una IP de prueba**
+
+![sudo cscli decisions list](capturas/crowdsec.png)
+
+**Aviso en el móvil al conectarse un aparato nuevo** (MAC difuminada)
+
+![Aviso de Telegram](capturas/alerta-telegram.png)
+
+## Cómo reproducirlo
+
+Cada fase está explicada paso a paso, con sus comandos, en [`docs/`](docs/). El script de alertas está en [`scripts/vigila.sh`](scripts/vigila.sh).
+
+La instalación la lanzo desde mi portátil por SSH, con un script que ejecuta todas las fases y guarda los registros. Así puedo reinstalar la Raspberry desde cero en un solo paso.
+
+Los secretos (token del bot de Telegram, contraseña de restic, claves) no están en el repositorio: se guardan solo en la Raspberry, con permisos `600`.
+
+## Problemas que me encontré
+
+**La microSD era falsa.** El sistema empezó a dar errores EXT4. Al revisar la tarjeta, el fabricante era desconocido (`0x000005`) y el nombre, «asdfg»: no tenía la capacidad que anunciaba y fallaba al escribir al final. Toca cambiarla por una original y reinstalar, cosa que los scripts hacen fácil.
+
+**Mi Mac no pasa por Pi-hole.** Usa el DNS que le da el router, así que sus consultas no se filtran. La solución es poner la IP de la Raspberry como DNS en el DHCP del router, o configurarla a mano en cada equipo.
+
+**No quería abrir puertos.** En vez de WireGuard con reenvío de puertos, elegí Tailscale: la VPN funciona sin exponer nada a internet y el router queda con 0 puertos abiertos.
+
+## Lo que aprendí
+
+- Medir antes de cambiar: Lynis me dio un número de partida y otro final para comprobar que el bastionado sirve.
+- Abrir solo lo necesario y solo a quien lo necesita: cada regla del cortafuegos tiene un motivo.
+- Una copia no vale hasta que se restaura: probé a recuperar los archivos y compararlos con los originales.
+- Diagnosticar el hardware también es sistemas: los errores de disco venían de una tarjeta falsa, no del software.
+- Automatizar la instalación: con los scripts, reinstalar es un comando y no una tarde.
+
+## Próximos pasos
+
+- [ ] Cambiar la microSD falsa por una original y reinstalar con los scripts.
+- [ ] Llevar las copias a un disco USB aparte y tener otra copia fuera de casa (regla 3-2-1).
+- [ ] Poner Pi-hole como DNS de toda la red desde el router.
+
+---
+
+**Víctor Salmerón Gavilán** · Técnico IT · estudiante de DAM y ASIR · [victorsalmeron.dev](https://victorsalmeron.dev/)
