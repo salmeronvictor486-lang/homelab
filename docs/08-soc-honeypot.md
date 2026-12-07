@@ -34,24 +34,12 @@ flowchart LR
 ## Requisitos
 
 - Fases 3 (UFW), 5 (CrowdSec) y 6 (bot de Telegram en `~/red/telegram.env`) hechas.
-- **Equipo de administración: el portátil con Windows.** Necesita una **reserva DHCP** en el router; su IP es `ADMIN_IP` y nunca se bloquea. Antes, desactiva en Windows las direcciones MAC aleatorias para la wifi de casa (Configuración → Red e Internet → Wi-Fi → *Direcciones de hardware aleatorias*: desactivado). Si no, la MAC cambia y la reserva deja de servir. La IP se ve con `ipconfig`.
-- **Equipo atacante: una máquina virtual Kali Linux** dentro del mismo Windows (ver abajo).
+- **Dos máquinas virtuales en VirtualBox**, las dos con **red en modo puente** (cada una con su propia IP de la red de casa). El PC que las aloja no se toca:
+    - **kali-admin**: administra (SSH a la Raspberry, GitHub, Grafana). Con una **reserva DHCP** en el router para su MAC; su IP es `ADMIN_IP` y nunca se bloquea.
+    - **kali-atacante**: clon de la anterior con **MAC nuevas**; lanza el simulacro.
+- En NAT, las VMs saldrían con la IP del PC anfitrión y el simulacro no probaría nada: el modo puente es imprescindible.
 
-### Máquina virtual atacante
-
-1. Instala [VirtualBox](https://www.virtualbox.org/) y descarga la imagen **Kali Linux para VirtualBox** de [kali.org/get-kali](https://www.kali.org/get-kali/#kali-virtual-machines) (ya trae `nmap`, `nc`, `ssh` y `curl`). Ábrela con *Máquina → Añadir*. Usuario y contraseña: `kali` / `kali`.
-2. **Red en modo puente** (lo importante): *Configuración → Red → Adaptador 1 → Conectado a: Adaptador puente* y elige la wifi o el cable que uses. Así la VM tiene su propia IP de la red (192.168.1.x), como un aparato más. En **NAT**, sus ataques saldrían con la IP del Windows, que está en la lista blanca, y no se bloquearía nada.
-3. Dentro de Kali, comprueba que la IP es distinta de la del Windows:
-   ```bash
-   ip -4 addr show eth0      # debe ser 192.168.1.x y no la ADMIN_IP
-   ping -c 2 192.168.1.121
-   ```
-4. Copia el script del simulacro:
-   ```bash
-   git clone https://github.com/salmeronvictor486-lang/homelab.git && cd homelab/scripts
-   ```
-
-Con 2 GB de RAM y 2 núcleos para la VM va sobrada. Al encenderla por primera vez, `vigila.sh` te avisará por Telegram de un **aparato nuevo en la red**: es la primera detección del simulacro (T1200).
+La guía paso a paso, comando por comando (crear las VMs, reservas, instalación, simulacro y publicación), está en el documento *Homelab fase 8 · Paso a paso*.
 
 ## Instalación
 
@@ -91,7 +79,7 @@ sudo cscli notifications test telegram_homelab
 
 ## Simulacro de ataque (purple team)
 
-Desde la **VM Kali**, con [`scripts/simulacro.sh`](../scripts/simulacro.sh). Ten abierto Grafana en el navegador de Windows (`http://192.168.1.121:3000`) y Telegram en el móvil mientras tanto. Ver la VM atacando a un lado y el dashboard reaccionando al otro es la mejor captura para LinkedIn.
+Desde **kali-atacante**, con [`scripts/simulacro.sh`](../scripts/simulacro.sh). Ten abierto Grafana en kali-admin (`http://192.168.1.121:3000`) y Telegram en el móvil. Las dos VMs juntas, una atacando y otra con el dashboard reaccionando, son la mejor captura para LinkedIn.
 
 ```bash
 ./simulacro.sh 192.168.1.121 1   # escaneo de puertos
@@ -99,7 +87,7 @@ Desde la **VM Kali**, con [`scripts/simulacro.sh`](../scripts/simulacro.sh). Ten
 ./simulacro.sh 192.168.1.121 3   # fuerza bruta contra el SSH real
 ```
 
-Cada fase termina con la VM bloqueada. Entre fase y fase, desde PowerShell en Windows:
+Cada fase termina con kali-atacante bloqueada. Entre fase y fase, desde kali-admin:
 
 ```bash
 ssh pi@192.168.1.121 sudo cscli decisions delete --all

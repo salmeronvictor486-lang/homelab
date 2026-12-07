@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Simulacro de ataque (purple team) contra MI PROPIA Raspberry.
-# Se ejecuta desde la VM atacante (Kali Linux en VirtualBox, red en MODO PUENTE),
-# nunca desde el equipo de administración (ADMIN_IP), porque ese no se bloquea.
+# Se ejecuta desde la VM kali-atacante (VirtualBox, red en MODO PUENTE),
+# nunca desde kali-admin (ADMIN_IP), porque esa no se bloquea.
 #
 #   ./simulacro.sh 192.168.1.121 1   -> reconocimiento (escaneo de puertos)
 #   ./simulacro.sh 192.168.1.121 2   -> login en un servicio señuelo
 #   ./simulacro.sh 192.168.1.121 3   -> fuerza bruta contra el SSH real
 #
 # Cada fase acaba con la IP bloqueada. Para seguir con la siguiente, desbloquéala
-# desde el equipo de administración:  ssh pi@192.168.1.121 sudo cscli decisions delete --all
+# desde kali-admin:  ssh pi@192.168.1.121 sudo cscli decisions delete --all
 #
 # Solo contra equipos propios: atacar sistemas ajenos es delito (art. 197 bis CP).
 set -u
