@@ -100,7 +100,7 @@ flowchart LR
 
 ## Simulacro de ataque
 
-Desde otro portátil de la red, con [`scripts/simulacro.sh`](scripts/simulacro.sh), ataqué mi propia Raspberry en tres fases. Cada una se detectó y bloqueó sola, con aviso al móvil.
+Desde una máquina virtual Kali Linux conectada a la red en modo puente, con [`scripts/simulacro.sh`](scripts/simulacro.sh), ataqué mi propia Raspberry en tres fases. Cada una se detectó y bloqueó sola, con aviso al móvil.
 
 | Fase | Técnica | MITRE ATT&CK | Detección | Respuesta |
 |---|---|---|---|---|

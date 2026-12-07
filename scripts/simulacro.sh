@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Simulacro de ataque (purple team) contra MI PROPIA Raspberry.
-# Se ejecuta desde un equipo "atacante" de la red de casa (Linux, WSL o macOS)
-# que NO sea el equipo de administración (ADMIN_IP), porque ese nunca se bloquea.
+# Se ejecuta desde la VM atacante (Kali Linux en VirtualBox, red en MODO PUENTE),
+# nunca desde el equipo de administración (ADMIN_IP), porque ese no se bloquea.
 #
 #   ./simulacro.sh 192.168.1.121 1   -> reconocimiento (escaneo de puertos)
 #   ./simulacro.sh 192.168.1.121 2   -> login en un servicio señuelo
