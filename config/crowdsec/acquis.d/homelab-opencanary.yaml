@@ -1,0 +1,5 @@
+# Honeypot OpenCanary (una línea JSON por evento)
+filenames:
+  - /var/log/opencanary/opencanary.log
+labels:
+  type: opencanary

@@ -1,0 +1,6 @@
+# SSH real (fuerza bruta). Debian 13 no trae rsyslog: se lee de journald.
+source: journalctl
+journalctl_filter:
+  - "_SYSTEMD_UNIT=ssh.service"
+labels:
+  type: syslog

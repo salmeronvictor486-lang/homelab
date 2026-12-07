@@ -1,0 +1,24 @@
+# Parser propio: convierte cada línea JSON de OpenCanary en un evento de CrowdSec.
+# Los logtype 1xxx son mensajes internos del honeypot (arranque, etc.) y se ignoran.
+name: homelab/opencanary-logs
+description: "Eventos del honeypot OpenCanary (JSON)"
+filter: "evt.Parsed.program == 'opencanary'"
+onsuccess: next_stage
+nodes:
+  - filter: >
+      JsonExtract(evt.Parsed.message, 'src_host') != '' &&
+      !(Atof(JsonExtract(evt.Parsed.message, 'logtype')) >= 1000 &&
+        Atof(JsonExtract(evt.Parsed.message, 'logtype')) < 2000)
+    statics:
+      - meta: log_type
+        value: opencanary_event
+      - meta: service
+        value: honeypot
+      - meta: source_ip
+        expression: JsonExtract(evt.Parsed.message, 'src_host')
+      - meta: dst_port
+        expression: JsonExtract(evt.Parsed.message, 'dst_port')
+      - meta: canary_logtype
+        expression: JsonExtract(evt.Parsed.message, 'logtype')
+      - meta: target_user
+        expression: JsonExtract(evt.Parsed.message, 'logdata.USERNAME')

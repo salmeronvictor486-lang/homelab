@@ -1,0 +1,21 @@
+# Perfiles de respuesta: bloqueo de 1 h (suficiente en un laboratorio)
+# y aviso por Telegram en cada decisión.
+name: default_ip_remediation
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "Ip"
+decisions:
+ - type: ban
+   duration: 1h
+notifications:
+ - telegram_homelab
+on_success: break
+---
+name: default_range_remediation
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "Range"
+decisions:
+ - type: ban
+   duration: 1h
+notifications:
+ - telegram_homelab
+on_success: break

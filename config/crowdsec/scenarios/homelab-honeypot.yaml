@@ -1,0 +1,19 @@
+# Escenario propio: un solo contacto con el honeypot basta para bloquear la IP.
+# Nadie legítimo tiene motivo para conectarse a un servicio señuelo,
+# así que no hay umbral: es una detección de casi cero falsos positivos.
+type: trigger
+name: homelab/honeypot-touch
+description: "Interacción con un servicio señuelo de OpenCanary"
+filter: "evt.Meta.log_type == 'opencanary_event'"
+groupby: evt.Meta.source_ip
+blackhole: 1m
+labels:
+  remediation: true
+  service: honeypot
+  confidence: 3
+  spoofable: 0
+  behavior: "generic:honeypot"
+  label: "Contacto con honeypot"
+  classification:
+    - attack.T1110
+    - attack.T1021

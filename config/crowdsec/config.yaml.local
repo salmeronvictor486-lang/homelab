@@ -1,0 +1,4 @@
+# CrowdSec escribe su registro en journald (en vez de /var/log/crowdsec.log)
+# para que Alloy lo recoja junto al resto y aparezca en Grafana.
+common:
+  log_media: stdout

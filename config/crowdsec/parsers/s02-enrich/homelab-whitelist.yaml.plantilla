@@ -1,0 +1,16 @@
+# Lista blanca propia. Sustituye a crowdsecurity/whitelists, que ignora TODAS las IP privadas.
+# En casa la amenaza realista es un aparato de la red local comprometido (IoT, un portátil
+# infectado), así que la red local también se vigila. Solo se excluye la infraestructura.
+# El instalador sustituye __ADMIN_IP__ por la IP del equipo de administración.
+name: homelab/whitelist
+description: "No bloquear la propia Raspberry, el router, Tailscale ni el equipo de administración"
+whitelist:
+  reason: "infraestructura y administración del homelab"
+  ip:
+    - "127.0.0.1"
+    - "::1"
+    - "192.168.1.1"
+    - "192.168.1.121"
+    - "__ADMIN_IP__"
+  cidr:
+    - "100.64.0.0/10"
