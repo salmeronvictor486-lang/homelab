@@ -24,7 +24,7 @@ flowchart LR
 
 | Pieza | Qué hace |
 |---|---|
-| **OpenCanary** | Honeypot de Thinkst. Abre 6 servicios falsos (FTP 21, Telnet 23, SSH 2222, MySQL 3306, RDP 3389, login de NAS en 8080) y registra cada intento con IP, usuario y contraseña. |
+| **OpenCanary** | Honeypot de Thinkst. Abre 6 servicios falsos (FTP 21, Telnet 23, SSH 2222, MySQL 3306, RDP 3389, login de NAS en 8088) y registra cada intento con IP, usuario y contraseña. |
 | **Parser + escenario propios de CrowdSec** | `homelab/opencanary-logs` lee los eventos del honeypot y `homelab/honeypot-touch` bloquea la IP **al primer contacto**: nadie legítimo tiene motivo para tocar un señuelo. |
 | **Regla `[UFW SCAN]`** | Registra los SYN a puertos cerrados para que CrowdSec detecte escaneos (`crowdsecurity/iptables-scan-multi_ports`). |
 | **Lista blanca propia** | Sustituye a la de CrowdSec, que ignora todas las IP privadas. |
@@ -61,7 +61,7 @@ Panel: `http://192.168.1.121:3000` → usuario `admin`.
 systemctl status opencanary canary-telegram crowdsec loki alloy grafana-server
 
 # Señuelos abiertos
-sudo ss -ltnp | grep -E ':(21|23|2222|3306|3389|8080)\s'
+sudo ss -ltnp | grep -E ':(21|23|2222|3306|3389|8088)\s'
 
 # Detecciones cargadas
 sudo cscli parsers list | grep homelab
@@ -116,6 +116,15 @@ sudo cscli alerts inspect <ID>  # eventos que la dispararon
 - [ ] `capturas/cscli-explain.png`: el parser propio funcionando.
 
 Difumina la MAC, la IP pública (si saliera) y el token o `chat_id` de Telegram.
+
+## Ajustes que hicieron falta al montarlo
+
+Montándolo sobre una Raspberry con Pi-hole, CrowdSec y UFW ya puestos, aparecieron cuatro choques reales; todos quedan ya resueltos en el instalador:
+
+- **Puertos bajos del honeypot.** OpenCanary corre sin privilegios y no podía abrir el 21 y el 23. Se habilita con `net.ipv4.ip_unprivileged_port_start=21` en `/etc/sysctl.d/`.
+- **Choque de puerto con CrowdSec.** CrowdSec ya usa el 8080 para su API local, así que el señuelo web se movió al **8088** (si no, Twisted tira abajo todo el honeypot).
+- **Plugin de avisos de CrowdSec.** El plugin de notificación corría como `nobody` y no podía crear su socket en el `/tmp` privado de root; ahora corre como root (`plugin_config` en `config.yaml`).
+- **Detección del honeypot en vivo.** El parser filtraba por `evt.Parsed.program`, que `cscli explain` rellena pero la lectura de archivo en vivo no. Se cambió a `evt.Line.Labels.type == 'opencanary'`, y entonces `homelab/honeypot-touch` salta de verdad.
 
 ## Decisiones y problemas
 

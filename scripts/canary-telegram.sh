@@ -16,7 +16,7 @@ source "$ENV_FILE"   # TOKEN=... y CHAT_ID=...
 servicio() {
   case "$1" in
     21) echo "FTP" ;;   23) echo "Telnet" ;; 2222) echo "SSH" ;;
-    3306) echo "MySQL" ;; 3389) echo "RDP" ;; 8080) echo "Web (login NAS)" ;;
+    3306) echo "MySQL" ;; 3389) echo "RDP" ;; 8088) echo "Web (login NAS)" ;;
     *) echo "puerto $1" ;;
   esac
 }

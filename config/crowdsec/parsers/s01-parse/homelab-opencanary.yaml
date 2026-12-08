@@ -2,7 +2,7 @@
 # Los logtype 1xxx son mensajes internos del honeypot (arranque, etc.) y se ignoran.
 name: homelab/opencanary-logs
 description: "Eventos del honeypot OpenCanary (JSON)"
-filter: "evt.Parsed.program == 'opencanary'"
+filter: "evt.Line.Labels.type == 'opencanary'"
 onsuccess: next_stage
 nodes:
   - filter: >

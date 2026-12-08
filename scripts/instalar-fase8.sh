@@ -54,12 +54,15 @@ install -d -m 2750 -o opencanary -g adm /var/log/opencanary
 touch /var/log/opencanary/opencanary.log
 chown opencanary:adm /var/log/opencanary/opencanary.log && chmod 640 /var/log/opencanary/opencanary.log
 install -m 644 "$REPO/config/opencanary/logrotate" /etc/logrotate.d/opencanary
+# Permitir que el honeypot (sin privilegios) abra los puertos 21 y 23
+echo "net.ipv4.ip_unprivileged_port_start=21" > /etc/sysctl.d/99-opencanary-ports.conf
+sysctl --system >/dev/null
 install -m 644 "$REPO/config/systemd/opencanary.service" /etc/systemd/system/opencanary.service
 systemctl daemon-reload
 systemctl enable --now opencanary
 systemctl restart opencanary
 sleep 8
-for p in 21 23 2222 3306 3389 8080; do
+for p in 21 23 2222 3306 3389 8088; do
   ss -ltn "sport = :$p" | grep -q LISTEN && ok "Señuelo escuchando en $p" || fallo "El puerto $p no escucha (journalctl -u opencanary)"
 done
 
@@ -75,7 +78,7 @@ ok "canary-telegram activo"
 
 # ---------------------------------------------------------------- 4. Cortafuegos
 paso "4/8 UFW: señuelos, Grafana y registro de escaneos"
-for p in 21 23 2222 3306 3389 8080; do
+for p in 21 23 2222 3306 3389 8088; do
   ufw allow from "$LAN" to any port "$p" proto tcp comment "Honeypot" >/dev/null
 done
 ufw allow from "$LAN" to any port 3000 proto tcp comment "Grafana LAN" >/dev/null
@@ -117,6 +120,9 @@ sed -e "s/__TOKEN__/${TOKEN}/" -e "s/__CHAT_ID__/${CHAT_ID}/" \
 chmod 600 /etc/crowdsec/notifications/telegram.yaml
 install -m 644 "$REPO/config/crowdsec/config.yaml.local" /etc/crowdsec/config.yaml.local
 
+# El plugin de notificaciones corre como root (evita el fallo de socket en el /tmp privado de root)
+sed -i -E 's/(user:[[:space:]]*)nobody/\1root/; s/(group:[[:space:]]*)nogroup/\1root/' /etc/crowdsec/config.yaml
+
 crowdsec -c /etc/crowdsec/config.yaml -t || fallo "La configuración de CrowdSec no es válida"
 systemctl restart crowdsec
 sleep 5
@@ -134,7 +140,8 @@ ok "Paquetes instalados"
 
 # ---------------------------------------------------------------- 7. Loki y Alloy
 paso "7/8 Loki (almacén de registros) y Alloy (recolector)"
-id loki &>/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin loki
+getent group loki >/dev/null || groupadd --system loki
+id loki &>/dev/null || useradd --system -g loki --no-create-home --shell /usr/sbin/nologin loki
 install -d -m 750 -o loki -g loki /var/lib/loki
 install -m 644 "$REPO/config/loki/config.yml" /etc/loki/config.yml
 loki -config.file=/etc/loki/config.yml -verify-config >/dev/null || fallo "config.yml de Loki no válido"

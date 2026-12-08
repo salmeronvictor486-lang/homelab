@@ -59,7 +59,7 @@ flowchart LR
 | CrowdSec | Detecta ataques en los registros y bloquea esas IP con iptables | — | — |
 | Nmap + Telegram | Escaneo de red cada 15 minutos con aviso al móvil | — | — |
 | restic | Copias cifradas diarias a las 3:00 | — | — |
-| OpenCanary | Honeypot: FTP, Telnet, SSH, MySQL, RDP y login de NAS falsos | 21, 23, 2222, 3306, 3389, 8080/tcp | Red local |
+| OpenCanary | Honeypot: FTP, Telnet, SSH, MySQL, RDP y login de NAS falsos | 21, 23, 2222, 3306, 3389, 8088/tcp | Red local |
 | Grafana | Dashboard SOC con los registros de todo (Loki + Alloy) | 3000/tcp | Red local |
 
 **Sistema:** Raspberry Pi OS Lite 64 bits (Debian 13), sin escritorio. Se administra por SSH.
