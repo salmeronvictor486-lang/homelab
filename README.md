@@ -108,15 +108,30 @@ Desde una máquina virtual Kali Linux conectada a la red en modo puente, con [`s
 | 2 | Login en servicio señuelo | T1110 / T1021 | OpenCanary + escenario propio | Bloqueo al 1.er intento + Telegram |
 | 3 | Fuerza bruta SSH | T1110.001 | CrowdSec `ssh-bf` | Bloqueo + Telegram |
 
-<!-- Descomentar al añadir las capturas
-**Dashboard SOC después del simulacro**
+### Capturas del simulacro
+
+**Dashboard SOC en Grafana tras las tres fases** — contadores, actividad del ataque, credenciales que probó el atacante y cobertura MITRE.
 
 ![Dashboard SOC en Grafana](capturas/grafana-soc.png)
 
-**Aviso del honeypot con la contraseña que probó el atacante**
+**Las tres técnicas detectadas y bloqueadas** (`sudo cscli alerts list`) sobre la IP de la VM atacante.
 
-![Aviso de Telegram del honeypot](capturas/telegram-honeypot.png)
--->
+![cscli alerts list con las tres técnicas](capturas/cscli-alerts.png)
+
+**Mi parser y mi escenario propios funcionando** (`sudo cscli explain`): el evento del FTP señuelo pasa por `homelab/opencanary-logs` y dispara `homelab/honeypot-touch`.
+
+![cscli explain con el parser propio](capturas/cscli-explain.png)
+
+**Avisos en el móvil** (Telegram): el escaneo y la fuerza bruta SSH, bloqueados en segundos.
+
+<p align="center">
+  <img src="capturas/telegram-escaneo.png" alt="Aviso de Telegram: escaneo bloqueado" width="32%">
+  <img src="capturas/telegram-ssh.png" alt="Aviso de Telegram: fuerza bruta SSH bloqueada" width="32%">
+</p>
+
+**El ataque desde la VM Kali** (fuerza bruta SSH): 12 intentos rechazados y la IP acto seguido bloqueada.
+
+![Fuerza bruta SSH desde Kali](capturas/simulacro-kali.png)
 
 Detalles, decisiones y cómo repetirlo: [fase 8](docs/08-soc-honeypot.md).
 
