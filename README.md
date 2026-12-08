@@ -166,13 +166,7 @@ Los secretos (token del bot de Telegram, contraseña de restic, claves) no está
 - Escribir detecciones propias: un parser y un escenario de CrowdSec para un honeypot, con cero falsos positivos.
 - Defensa en profundidad también para el honeypot: corre sin root y aislado con systemd.
 
-## Próximos pasos
 
-- [ ] Cambiar la microSD falsa por una original y reinstalar con los scripts.
-- [ ] Llevar las copias a un disco USB aparte y tener otra copia fuera de casa (regla 3-2-1).
-- [ ] Poner Pi-hole como DNS de toda la red desde el router.
-- [ ] Canarytokens (archivos trampa) en la carpeta del NAS.
-- [ ] Alertas de Grafana para resumir la actividad semanal.
 
 ---
 
