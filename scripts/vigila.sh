@@ -15,6 +15,7 @@ nmap -sn "$RED" | awk '/MAC Address/ {print $3, $4, $5, $6}' | while read -r mac
     curl -s "https://api.telegram.org/bot${TOKEN}/sendMessage" \
       --data-urlencode "chat_id=${CHAT_ID}" \
       --data-urlencode "text=🚨 Dispositivo nuevo en la red: $mac $resto" > /dev/null
+    logger -t vigila "Dispositivo nuevo en la red: $mac $resto"   # para Grafana
     echo "$mac $resto" >> "$DIR/conocidos.txt"
   fi
 done

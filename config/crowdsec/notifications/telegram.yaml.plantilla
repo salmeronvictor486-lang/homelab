@@ -1,0 +1,17 @@
+# Aviso por Telegram de cada bloqueo de CrowdSec (plugin http).
+# El instalador sustituye __TOKEN__ y __CHAT_ID__ con los valores de telegram.env
+# y guarda el resultado en /etc/crowdsec/notifications/telegram.yaml con permisos 600.
+type: http
+name: telegram_homelab
+log_level: info
+
+format: |
+  {
+    "chat_id": "__CHAT_ID__",
+    "text": "{{range . -}}{{$alert := . -}}{{range .Decisions -}}🛡️ CROWDSEC: IP bloqueada\nIP: {{.Value}}\nMotivo: {{.Scenario}}\nDuración: {{.Duration}}\n{{end -}}{{end -}}"
+  }
+
+url: https://api.telegram.org/bot__TOKEN__/sendMessage
+method: POST
+headers:
+  Content-Type: application/json

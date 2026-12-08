@@ -1,0 +1,68 @@
+// Grafana Alloy: recoge los registros de la Raspberry y los manda a Loki.
+// Fuentes: journald (SSH, kernel/UFW, CrowdSec, vigila.sh), honeypot y Pi-hole.
+
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}
+
+// ---------- journald ----------
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "ident"
+  }
+  rule {
+    source_labels = ["__journal__transport"]
+    target_label  = "transport"
+  }
+}
+
+loki.source.journal "system" {
+  forward_to    = [loki.write.local.receiver]
+  relabel_rules = loki.relabel.journal.rules
+  max_age       = "12h"
+  labels        = { job = "journal", host = "picloud" }
+}
+
+// ---------- archivos ----------
+local.file_match "files" {
+  path_targets = [
+    { "__path__" = "/var/log/opencanary/opencanary.log", "job" = "opencanary", "host" = "picloud" },
+    { "__path__" = "/var/log/pihole/pihole.log",         "job" = "pihole",     "host" = "picloud" },
+  ]
+}
+
+loki.source.file "files" {
+  targets    = local.file_match.files.targets
+  forward_to = [loki.process.files.receiver]
+}
+
+loki.process "files" {
+  // Honeypot: el tipo de evento como etiqueta para filtrar rápido en Grafana
+  stage.match {
+    selector = "{job=\"opencanary\"}"
+
+    stage.json {
+      expressions = { logtype = "logtype" }
+    }
+    stage.labels {
+      values = { logtype = "" }
+    }
+  }
+
+  // Pi-hole: solo interesan las consultas bloqueadas (ahorra escrituras en la microSD)
+  stage.match {
+    selector = "{job=\"pihole\"} !~ \"blocked\""
+    action   = "drop"
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
