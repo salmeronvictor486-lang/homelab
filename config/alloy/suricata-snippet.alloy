@@ -1,0 +1,28 @@
+
+// ---------- Suricata (fase 10) ----------
+// Lee el eve.json de Suricata y manda SOLO las alertas a Loki
+// (se descartan flow/dns/http/stats para no desgastar la microSD).
+local.file_match "suricata" {
+  path_targets = [
+    { "__path__" = "/var/log/suricata/eve.json", "job" = "suricata", "host" = "picloud" },
+  ]
+}
+
+loki.source.file "suricata" {
+  targets    = local.file_match.suricata.targets
+  forward_to = [loki.process.suricata.receiver]
+}
+
+loki.process "suricata" {
+  stage.json {
+    expressions = { event_type = "event_type" }
+  }
+  stage.labels {
+    values = { event_type = "" }
+  }
+  stage.match {
+    selector = "{job=\"suricata\", event_type!=\"alert\"}"
+    action   = "drop"
+  }
+  forward_to = [loki.write.local.receiver]
+}
