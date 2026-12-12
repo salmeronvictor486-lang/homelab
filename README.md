@@ -61,6 +61,7 @@ flowchart LR
 | restic | Copias cifradas diarias a las 3:00 | — | — |
 | OpenCanary | Honeypot: FTP, Telnet, SSH, MySQL, RDP y login de NAS falsos | 21, 23, 2222, 3306, 3389, 8088/tcp | Red local |
 | Grafana | Dashboard SOC con los registros de todo (Loki + Alloy) | 3000/tcp | Red local |
+| Suricata | IDS de red: detecta ataques en el tráfico con reglas ET Open | — | — |
 
 **Sistema:** Raspberry Pi OS Lite 64 bits (Debian 13), sin escritorio. Se administra por SSH.
 
@@ -75,6 +76,7 @@ flowchart LR
 7. [Alertas de red con Nmap y Telegram](docs/06-alertas-nmap.md)
 8. [Copias cifradas con restic](docs/07-copias-restic.md)
 9. [Honeypot, detecciones propias y SOC con Grafana](docs/08-soc-honeypot.md)
+10. [IDS de red con Suricata](docs/09-ids-suricata.md)
 
 ## Capturas
 
