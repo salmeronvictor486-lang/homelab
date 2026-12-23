@@ -170,4 +170,4 @@ Los secretos (token del bot de Telegram, contraseña de restic, claves) no está
 
 ---
 
-**Víctor Salmerón Gavilán** · Técnico IT · estudiante de DAM y ASIR · [victorsalmeron.dev](https://victorsalmeron.dev/)
+**Víctor Salmerón** · Técnico IT · estudiante de DAM y ASIR · [victorsalmeron.dev](https://victorsalmeron.dev/)
